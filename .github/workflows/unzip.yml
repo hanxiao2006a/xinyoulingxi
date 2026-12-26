@@ -1,0 +1,35 @@
+name: unzip-src
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip and commit
+        run: |
+          set -e
+          cp index.html /tmp/root-index.html
+          rm -rf /tmp/extract && mkdir -p /tmp/extract
+          unzip -o xingyoulingqi-v1.0.0-src.zip -d /tmp/extract
+          SRC=/tmp/extract
+          if [ ! -d "$SRC/android" ] && [ ! -d "$SRC/.github" ]; then
+            inner=$(find /tmp/extract -mindepth 1 -maxdepth 1 -type d | head -n 1)
+            if [ -n "$inner" ]; then SRC="$inner"; fi
+          fi
+          echo "SRC=$SRC"
+          find "$SRC" -maxdepth 3 | sort
+          mkdir -p workflows-src
+          if [ -d "$SRC/.github/workflows" ]; then
+            for f in "$SRC"/.github/workflows/*; do cp "$f" "workflows-src/$(basename "$f").txt"; done
+            rm -rf "$SRC/.github/workflows"
+          fi
+          cp -a "$SRC"/. ./
+          cp /tmp/root-index.html index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "unzip src v1.0.0 (overwrite)" && git push; fi
