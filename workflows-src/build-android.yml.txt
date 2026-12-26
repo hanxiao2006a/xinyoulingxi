@@ -1,0 +1,16 @@
+name: build-android
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v3
+      - run: cd android && gradle assembleDebug --stacktrace
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: 星有灵奇 v1.0.0
+          files: android/app/build/outputs/apk/debug/*.apk
