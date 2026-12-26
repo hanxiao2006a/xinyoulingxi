@@ -1,0 +1,142 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星有灵奇 v1.0.0 HTML版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#0b1026,#1b2a5e 55%,#3b1d5e);color:#fff;min-height:100vh}
+header{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:24px;margin:0}.sub{opacity:.85;font-size:13px}
+main{padding:0 14px 90px;max-width:1400px;margin:auto}
+.card{background:rgba(255,255,255,.10);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.grid{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+button{height:48px;border:2px solid #ffd700;box-shadow:0 0 12px rgba(255,215,0,.85),inset 0 0 8px rgba(255,215,0,.45);border-radius:12px;background:linear-gradient(135deg,#4f7cff,#9b5cff);color:#fff;font-size:16px;cursor:pointer;width:100%}
+button.ghost{background:rgba(255,255,255,.16)}button:active{transform:scale(.98)}
+input{width:100%;height:46px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;padding:0 12px;font-size:16px;margin:5px 0}
+.dev{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px;border:1px solid rgba(255,255,255,.2);border-radius:12px;margin:8px 0}
+.on{color:#5dff9d}.off{color:#ffb3b3}
+.viewer{background:#000;border-radius:12px;overflow:hidden;min-height:220px;display:flex;align-items:center;justify-content:center}
+.viewer img{width:100%;display:block;touch-action:none}
+.winTitle{display:flex;justify-content:space-between;align-items:center}.winTitle button{width:120px;height:38px}
+#toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#111c;padding:10px 16px;border-radius:20px;display:none;z-index:9;max-width:92vw;text-align:center}
+.scrollbar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:rgba(5,8,25,.85);z-index:8}
+dialog{border:0;border-radius:16px;max-width:92vw;width:640px}dialog pre{white-space:pre-wrap}
+</style></head><body>
+<header><div><h1>✨ 星有灵奇</h1><div class="sub">v1.0.0 HTML版 · 跨城市中继 / 局域网直连 · 授权一次后直连</div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:280px">
+<button class="ghost" onclick="checkUpdate()">🔄 热更新</button>
+<button class="ghost" id="authorBtn">联系作者</button></div></header>
+<main>
+<section class="card"><h3>① 连接服务器并登录（记住后下次直连）</h3>
+<input id="server" placeholder="中继地址，如 http://服务器IP:8890（局域网填局域网IP）">
+<div class="grid2"><input id="user" placeholder="账号"><input id="pass" type="password" placeholder="密码"></div>
+<div class="grid">
+<button onclick="auth('login')">登录</button><button onclick="auth('register')">注册账号</button>
+<button class="ghost" onclick="loadDevices()">刷新设备</button><button class="ghost" onclick="logout()">退出登录</button>
+</div><div class="sub" id="loginState">未登录。被控电脑/手机先在 PC版/安卓版用同一账号授权绑定一次，之后这里直接点设备连接，不用对方再点确认。</div></section>
+<section class="card"><h3>② 我的设备（数量不限，上海100台+广州30台都可绑）</h3><div id="devices">登录后显示</div></section>
+<section class="card"><h3>③ 局域网直连（不经中继）</h3>
+<div class="grid2"><input id="directIp" placeholder="被控电脑IP，如 192.168.1.20"><input id="directToken" placeholder="直连令牌（PC版被控端显示）"></div>
+<div class="grid"><button onclick="openDirect(0)">直连到窗口一</button><button onclick="openDirect(1)">直连到窗口二</button><button onclick="openDirect(2)">直连到窗口三</button>
+<button class="ghost" onclick="toast('PC版打开被控端页即可看到本机IP与直连令牌')">令牌在哪看</button>
+<button class="ghost" onclick="toast('直连只限同一局域网；跨城市请用上方中继地址')">直连说明</button></div></section>
+<div class="grid2" id="wins"></div>
+<section class="card"><h3>④ 文件传输（设备发回的文件）</h3>
+<div class="grid"><button onclick="loadFiles()">刷新文件列表</button>
+<button class="ghost" onclick="toast('发文件：在控制窗口点发文件；收文件：点下方文件名下载')">收发说明</button>
+<button class="ghost" onclick="showHelp()">使用帮助</button><button class="ghost" onclick="shareApp()">一键分享</button></div>
+<div id="files"></div></section>
+</main>
+<div class="scrollbar"><button class="ghost" onclick="scrollBy({top:-innerHeight*.85,behavior:'smooth'})">↑ 上滑</button>
+<button class="ghost" onclick="scrollBy({top:innerHeight*.85,behavior:'smooth'})">↓ 下滑</button></div>
+<div id="toast"></div>
+<dialog id="dlg"><h3 id="dlgT"></h3><pre id="dlgB"></pre>
+<div class="grid2"><button onclick="dlg.close()">关闭</button><button class="ghost" onclick="navigator.clipboard.writeText(dlgB.textContent);toast('已复制')">复制内容</button></div></dialog>
+<input type="file" id="filePick" hidden>
+<script>
+const $=id=>document.getElementById(id), VERSION="1.0.0";
+let token=localStorage.getItem("xylq_token")||"", pickWin=0;
+const wins=[null,null,null]; // 最多同时控制三台
+$("server").value=localStorage.getItem("xylq_server")||"http://127.0.0.1:8890";
+$("user").value=localStorage.getItem("xylq_user")||"";
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",3200)}
+function base(){return $("server").value.trim().replace(/\/$/,"")}
+async function api(path,opt={}){const r=await fetch(base()+path,{headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},...opt});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||("HTTP "+r.status));return j}
+async function auth(kind){try{localStorage.setItem("xylq_server",base());
+ const j=await api("/api/account/"+kind,{method:"POST",body:JSON.stringify({username:$("user").value.trim(),password:$("pass").value})});
+ token=j.token;localStorage.setItem("xylq_token",token);localStorage.setItem("xylq_user",$("user").value.trim());
+ $("loginState").textContent="已登录："+j.username+"（已记住，下次打开直连）";loadDevices()}catch(e){toast(e.message)}}
+function logout(){token="";localStorage.removeItem("xylq_token");$("loginState").textContent="已退出";$("devices").textContent="登录后显示"}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function loadDevices(){if(!token)return toast("先登录");try{const j=await api("/api/devices");
+ $("devices").innerHTML=j.devices.length?j.devices.map(d=>`<div class="dev"><div><b>${esc(d.name)}</b> <span class="${d.online?'on':'off'}">${d.online?'●在线':'○离线'}</span><div class="sub">${esc(d.platform)} · ${d.device_id}</div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:420px"><button onclick="openRelay('${d.device_id}','${esc(d.name)}',0)">窗口一控制</button><button onclick="openRelay('${d.device_id}','${esc(d.name)}',1)">窗口二控制</button><button onclick="openRelay('${d.device_id}','${esc(d.name)}',2)">窗口三控制</button></div></div>`).join("")
+ :"暂无设备：先在被控电脑/手机打开星有灵奇，用同一账号绑定授权一次。"}catch(e){toast(e.message)}}
+function winHtml(i){return `<section class="card"><div class="winTitle"><h3>控制窗口${["一","二","三"][i]}<span id="wn${i}" class="sub">（未连接，最多同时控三台）</span></h3><button class="ghost" onclick="closeWin(${i})">断开</button></div>
+<div class="viewer"><img id="img${i}" alt="连接后显示对方画面，点击/滑动即可操作"></div>
+<input id="txt${i}" placeholder="要发送到对方的文字">
+<div class="grid">
+<button onclick="sendText(${i})">发送文字</button><button onclick="cmd(${i},'key',{key:'enter'})">回车键</button>
+<button onclick="cmd(${i},'key',{key:'esc'})">Esc键</button><button onclick="cmd(${i},'key',{key:'backspace'})">退格键</button>
+<button onclick="pickFile(${i})">📤 发文件</button><button class="ghost" onclick="cmd(${i},'key',{key:'home'})">安卓主页</button>
+<button class="ghost" onclick="cmd(${i},'key',{key:'back'})">安卓返回</button><button class="ghost" onclick="toast('画面上点击=点击，拖动=滑动/拖拽，右键=右键')">操作说明</button>
+</div></section>`}
+$("wins").innerHTML=winHtml(0)+winHtml(1)+winHtml(2);
+async function openRelay(device_id,name,i){try{const j=await api("/api/session/open",{method:"POST",body:JSON.stringify({device_id})});
+ startWin(i,{mode:"relay",session_id:j.session_id,name});toast("已连接 "+name)}catch(e){toast(e.message)}}
+function openDirect(i){const ip=$("directIp").value.trim(),t=$("directToken").value.trim();
+ if(!ip||!t)return toast("填被控IP和直连令牌");
+ startWin(i,{mode:"direct",name:ip,base:"http://"+ip+":8899",directToken:t});toast("直连 "+ip)}
+function startWin(i,w){closeWin(i,true);wins[i]=w;$("wn"+i).textContent="："+w.name;bindImg(i);
+ w.timer=setInterval(()=>pollFrame(i),700);pollFrame(i)}
+async function closeWin(i,silent){const w=wins[i];if(!w)return;clearInterval(w.timer);wins[i]=null;$("img"+i).removeAttribute("src");
+ $("wn"+i).textContent="（未连接）";if(w.mode==="relay"&&token)api("/api/session/close",{method:"POST",body:JSON.stringify({session_id:w.session_id})}).catch(()=>{});
+ if(!silent)toast("已断开窗口"+["一","二","三"][i])}
+async function pollFrame(i){const w=wins[i];if(!w)return;try{
+ if(w.mode==="relay"){const j=await api("/api/session/frame?session_id="+w.session_id);
+  if(j.image)$("img"+i).src=j.image.startsWith("data:")?j.image:"data:image/jpeg;base64,"+j.image}
+ else{const r=await fetch(w.base+"/frame",{headers:{"X-Token":w.directToken}});const j=await r.json();
+  if(j.image)$("img"+i).src="data:image/bmp;base64,"+j.image}
+}catch(e){}}
+async function cmd(i,type,payload){const w=wins[i];if(!w)return toast("窗口未连接");try{
+ if(w.mode==="relay")await api("/api/command",{method:"POST",body:JSON.stringify({session_id:w.session_id,type,payload})});
+ else await fetch(w.base+"/command",{method:"POST",headers:{"Content-Type":"application/json","X-Token":w.directToken},body:JSON.stringify({type,payload})});
+}catch(e){toast(e.message)}}
+function bindImg(i){const img=$("img"+i);let down=null;
+ const pos=e=>{const r=img.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))}};
+ img.onpointerdown=e=>{down=pos(e)};img.oncontextmenu=e=>{e.preventDefault();const p=pos(e);cmd(i,"click",{...p,button:"right"})};
+ img.onpointerup=e=>{if(!down)return;const p=pos(e);
+  if(Math.abs(p.x-down.x)+Math.abs(p.y-down.y)>.04)cmd(i,"swipe",{x1:down.x,y1:down.y,x2:p.x,y2:p.y});
+  else cmd(i,"click",{...p,button:"left"});down=null}}
+function sendText(i){const t=$("txt"+i).value;if(t){cmd(i,"text",{text:t});$("txt"+i).value=""}}
+function pickFile(i){if(!wins[i])return toast("窗口未连接");pickWin=i;$("filePick").click()}
+$("filePick").onchange=async()=>{const f=$("filePick").files[0];if(!f)return;const i=pickWin,w=wins[i];
+ const buf=new Uint8Array(await f.arrayBuffer());let bin="";for(let k=0;k<buf.length;k+=8192)bin+=String.fromCharCode.apply(null,buf.subarray(k,k+8192));
+ const data=btoa(bin);try{
+ if(w.mode==="relay")await api("/api/file/upload",{method:"POST",body:JSON.stringify({session_id:w.session_id,name:f.name,data})});
+ else await fetch(w.base+"/file",{method:"POST",headers:{"Content-Type":"application/json","X-Token":w.directToken},body:JSON.stringify({name:f.name,data})});
+ toast("文件已发送："+f.name)}catch(e){toast(e.message)}};
+async function loadFiles(){if(!token)return toast("先登录");try{const j=await api("/api/file/list");
+ $("files").innerHTML=j.files.length?j.files.map(f=>`<div class="dev"><div>${esc(f.name)} <span class="sub">${(f.size/1024).toFixed(1)}KB ${f.from_device?"来自 "+esc(f.from_device):""}</span></div><button style="width:150px" onclick="downFile('${f.file_id}')">下载</button></div>`).join(""):"暂无文件"}catch(e){toast(e.message)}}
+async function downFile(id){try{const j=await api("/api/file/download?file_id="+id);
+ const a=document.createElement("a");a.href="data:application/octet-stream;base64,"+j.data;a.download=j.name;a.click()}catch(e){toast(e.message)}}
+async function checkUpdate(){try{const j=await api("/api/version");
+ if(j.version!==VERSION){showDlg("发现新版 v"+j.version,(j.notes||"")+"\n\n点确定打开更新地址。");if(j.html_url)open(j.html_url)}
+ else toast("已是最新版 v"+VERSION+"（热更新检查完成）")}catch(e){toast("热更新检查失败："+e.message)}}
+function showDlg(t,b){$("dlgT").textContent=t;$("dlgB").textContent=b;$("dlg").showModal()}
+function showHelp(){showDlg("星有灵奇使用帮助","1 跨城市：中继部署到公网服务器，填 http://服务器IP:8890，注册/登录。\n2 被控端用同一账号绑定授权一次，之后直连不用再点确认。\n3 设备数量不限；窗口一/二/三最多同时控制三台（不同城市）。\n4 局域网直连：填被控IP+直连令牌。\n5 热更新：右上按钮检查新版。\n说明：苹果手机不能被远程控制；安卓被控需无障碍+录屏授权。https页面连http中继会被浏览器拦截，请用http打开本页或给中继配HTTPS。")}
+async function shareApp(){const text="星有灵奇远程控制 v"+VERSION+"（PC/HTML/安卓，跨城市中继+局域网直连）";
+ if(navigator.share){try{await navigator.share({title:"星有灵奇",text,url:location.href})}catch(e){}}
+ else{await navigator.clipboard.writeText(text+" "+location.href);toast("分享文字已复制，可粘贴到微信/QQ/抖音等")}}
+let rc=0,rcT=0;$("authorBtn").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText("710013903");toast("作者QQ 710013903 已复制")};
+$("authorBtn").oncontextmenu=e=>{e.preventDefault();const now=Date.now();rc=now-rcT<1200?rc+1:1;rcT=now;
+ if(rc>=3){rc=0;showDlg("开发者文档","星有灵奇 v1.0.0 开发进度：\n- 中继 relay.py 账号/设备/会话/命令/画面/文件/热更新\n- HTML双窗口/直连/文件/热更新\n- PC控制+被控+直连服务\n- 安卓控制+被控（无障碍+录屏）")}};
+
+// 金币音效 S9 + 金光描边按钮
+let actx=null;function coinSound(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+ const t=actx.currentTime;[[987.77,0,.09],[1318.51,.09,.35]].forEach(([f,s,d])=>{const o=actx.createOscillator(),g=actx.createGain();
+ o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.12,t+s);g.gain.exponentialRampToValueAtTime(.001,t+s+d);
+ o.connect(g).connect(actx.destination);o.start(t+s);o.stop(t+s+d)})}catch(e){}}
+document.addEventListener("click",e=>{if(e.target.closest("button"))coinSound()});
+if(token){$("loginState").textContent="已记住登录，正在直连刷新设备…";loadDevices()}
+setInterval(()=>{if(token)loadDevices()},30000);
+</script></body></html>
