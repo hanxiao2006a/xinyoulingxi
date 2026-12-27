@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 星有灵奇 中继服务器 v1.0.0 — 跨城市远程控制中继（局域网也可直接跑在本机）
+# 心有灵犀 中继服务器 v1.0.1 — 跨城市远程控制中继（局域网也可直接跑在本机）
 # 纯标准库。运行: python relay.py [端口]  默认 8890
 # 部署到有公网 IP 的服务器/VPS 后，全国各地设备填 http://服务器IP:8890 即可跨城市控制。
 # 安全提示: 公网部署请用 HTTPS 反向代理(Caddy/Nginx)或仅内网/VPN 使用；账号密码经 pbkdf2 哈希存储。
@@ -7,7 +7,7 @@ import json, os, sys, time, uuid, hashlib, secrets, base64, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "relay_data.json")
 FILES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "relay_files")
 os.makedirs(FILES, exist_ok=True)
@@ -65,9 +65,9 @@ class H(BaseHTTPRequestHandler):
 
     def route_get(self, p, q):
         if p in ("/", "/api/version"):
-            return self.send_json({"app": "星有灵奇", "version": VERSION,
+            return self.send_json({"app": "心有灵犀", "version": VERSION,
                 "html_url": "", "pc_url": "", "android_url": "",
-                "notes": "v1.0.0 首版：跨城市中继/局域网直连、授权一次直连、设备无上限、双开两地、文件传输、热更新"})
+                "notes": "v1.0.1 改名版：软件名更正为心有灵犀（xinyoulingxi），功能同 v1.0.0：跨城市中继/局域网直连、授权一次直连、设备无上限、双开两地、文件传输、热更新"})
         if p == "/api/devices":
             acc = account_by_token(self.bearer())
             if not acc: return self.send_json({"error": "未登录"}, 401)
@@ -192,5 +192,5 @@ class H(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8890
-    print(f"星有灵奇中继 v{VERSION} 启动: http://0.0.0.0:{port}  (局域网填本机IP, 跨城市部署公网服务器)")
+    print(f"心有灵犀中继 v{VERSION} 启动: http://0.0.0.0:{port}  (局域网填本机IP, 跨城市部署公网服务器)")
     ThreadingHTTPServer(("0.0.0.0", port), H).serve_forever()

@@ -1,10 +1,10 @@
-# 星有灵奇 v1.0.0 安卓端源码
+# 心有灵犀 v1.0.1 安卓端源码
 
-远程控制软件「星有灵奇」安卓端：主控 + 被控一体，纯 Java（免 Kotlin 插件），
+远程控制软件「心有灵犀」安卓端：主控 + 被控一体，纯 Java（免 Kotlin 插件），
 无第三方依赖（HttpURLConnection + org.json + MediaProjection + AccessibilityService）。
 按钮全部等分对称（每行 LinearLayout weight 均分，单按钮拉满整行），无假按钮。
 
-## 更新内容说明（v1.0.0 首版）
+## 更新内容说明（v1.0.1 改名版）
 
 - 登录记住：账号 token 本地保存，授权一次后打开直连（不存明文密码）。
 - 本机注册为被控设备（platform=android）+ 每 15 秒心跳保在线。
@@ -29,7 +29,7 @@ android/
         ├── AndroidManifest.xml
         ├── res/values/strings.xml
         ├── res/xml/accessibility_service_config.xml
-        └── java/com/xingyoulingqi/remote/
+        └── java/com/xinyoulingxi/remote/
             ├── MainActivity.java               主控+被控界面与全部交互
             ├── ApiClient.java                  中继 HTTP JSON 客户端
             ├── Store.java                      登录/设备身份持久化

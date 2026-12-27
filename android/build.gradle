@@ -1,4 +1,4 @@
-// 星有灵奇 v1.0.0 安卓端根工程。纯 Java，无 Kotlin 插件，无第三方依赖。
+// 心有灵犀 v1.0.1 安卓端根工程。纯 Java，无 Kotlin 插件，无第三方依赖。
 plugins {
     id "com.android.application" version "8.5.2" apply false
 }

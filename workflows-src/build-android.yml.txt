@@ -11,6 +11,6 @@ jobs:
       - run: cd android && gradle assembleDebug --stacktrace
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: 星有灵奇 v1.0.0
+          tag_name: v1.0.1
+          name: 心有灵犀 v1.0.1
           files: android/app/build/outputs/apk/debug/*.apk

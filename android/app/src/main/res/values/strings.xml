@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">星有灵奇</string>
-    <string name="accessibility_label">星有灵奇被控执行</string>
-    <string name="accessibility_description">开启后，星有灵奇才能在被远程控制时替你执行点击、滑动、返回、主页等操作。不开启则只能看画面、不能操作。关闭此开关即立即停止一切远程操作执行。</string>
+    <string name="app_name">心有灵犀</string>
+    <string name="accessibility_label">心有灵犀被控执行</string>
+    <string name="accessibility_description">开启后，心有灵犀才能在被远程控制时替你执行点击、滑动、返回、主页等操作。不开启则只能看画面、不能操作。关闭此开关即立即停止一切远程操作执行。</string>
 </resources>

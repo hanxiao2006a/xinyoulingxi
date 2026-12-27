@@ -8,16 +8,16 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install pyinstaller pillow
-      - run: pyinstaller --onefile --windowed --name XingYouLingQi pc/xingyoulingqi_pc.py
+      - run: pyinstaller --onefile --windowed --name XinYouLingXi pc/xinyoulingxi_pc.py
       - name: Inno Setup
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" pc\installer\xingyoulingqi.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" pc\installer\xinyoulingxi.iss
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0
-          name: 星有灵奇 v1.0.0
+          tag_name: v1.0.1
+          name: 心有灵犀 v1.0.1
           files: |
-            dist/XingYouLingQi.exe
-            pc/installer/Output/XingYouLingQi-Setup-v1.0.0.exe
+            dist/XinYouLingXi.exe
+            pc/installer/Output/XinYouLingXi-Setup-v1.0.1.exe

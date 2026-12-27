@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>星有灵奇 v1.0.0 HTML版</title>
+<title>心有灵犀 v1.0.1 HTML版</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#0b1026,#1b2a5e 55%,#3b1d5e);color:#fff;min-height:100vh}
 header{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -21,7 +21,7 @@ input{width:100%;height:46px;border-radius:10px;border:1px solid rgba(255,255,25
 .scrollbar{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px;background:rgba(5,8,25,.85);z-index:8}
 dialog{border:0;border-radius:16px;max-width:92vw;width:640px}dialog pre{white-space:pre-wrap}
 </style></head><body>
-<header><div><h1>✨ 星有灵奇</h1><div class="sub">v1.0.0 HTML版 · 跨城市中继 / 局域网直连 · 授权一次后直连</div></div>
+<header><div><h1>✨ 心有灵犀</h1><div class="sub">v1.0.1 HTML版 · 跨城市中继 / 局域网直连 · 授权一次后直连</div></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:280px">
 <button class="ghost" onclick="checkUpdate()">🔄 热更新</button>
 <button class="ghost" id="authorBtn">联系作者</button></div></header>
@@ -53,7 +53,7 @@ dialog{border:0;border-radius:16px;max-width:92vw;width:640px}dialog pre{white-s
 <div class="grid2"><button onclick="dlg.close()">关闭</button><button class="ghost" onclick="navigator.clipboard.writeText(dlgB.textContent);toast('已复制')">复制内容</button></div></dialog>
 <input type="file" id="filePick" hidden>
 <script>
-const $=id=>document.getElementById(id), VERSION="1.0.0";
+const $=id=>document.getElementById(id), VERSION="1.0.1";
 let token=localStorage.getItem("xylq_token")||"", pickWin=0;
 const wins=[null,null,null]; // 最多同时控制三台
 $("server").value=localStorage.getItem("xylq_server")||"http://127.0.0.1:8890";
@@ -70,7 +70,7 @@ function logout(){token="";localStorage.removeItem("xylq_token");$("loginState")
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function loadDevices(){if(!token)return toast("先登录");try{const j=await api("/api/devices");
  $("devices").innerHTML=j.devices.length?j.devices.map(d=>`<div class="dev"><div><b>${esc(d.name)}</b> <span class="${d.online?'on':'off'}">${d.online?'●在线':'○离线'}</span><div class="sub">${esc(d.platform)} · ${d.device_id}</div></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:420px"><button onclick="openRelay('${d.device_id}','${esc(d.name)}',0)">窗口一控制</button><button onclick="openRelay('${d.device_id}','${esc(d.name)}',1)">窗口二控制</button><button onclick="openRelay('${d.device_id}','${esc(d.name)}',2)">窗口三控制</button></div></div>`).join("")
- :"暂无设备：先在被控电脑/手机打开星有灵奇，用同一账号绑定授权一次。"}catch(e){toast(e.message)}}
+ :"暂无设备：先在被控电脑/手机打开心有灵犀，用同一账号绑定授权一次。"}catch(e){toast(e.message)}}
 function winHtml(i){return `<section class="card"><div class="winTitle"><h3>控制窗口${["一","二","三"][i]}<span id="wn${i}" class="sub">（未连接，最多同时控三台）</span></h3><button class="ghost" onclick="closeWin(${i})">断开</button></div>
 <div class="viewer"><img id="img${i}" alt="连接后显示对方画面，点击/滑动即可操作"></div>
 <input id="txt${i}" placeholder="要发送到对方的文字">
@@ -123,13 +123,13 @@ async function checkUpdate(){try{const j=await api("/api/version");
  if(j.version!==VERSION){showDlg("发现新版 v"+j.version,(j.notes||"")+"\n\n点确定打开更新地址。");if(j.html_url)open(j.html_url)}
  else toast("已是最新版 v"+VERSION+"（热更新检查完成）")}catch(e){toast("热更新检查失败："+e.message)}}
 function showDlg(t,b){$("dlgT").textContent=t;$("dlgB").textContent=b;$("dlg").showModal()}
-function showHelp(){showDlg("星有灵奇使用帮助","1 跨城市：中继部署到公网服务器，填 http://服务器IP:8890，注册/登录。\n2 被控端用同一账号绑定授权一次，之后直连不用再点确认。\n3 设备数量不限；窗口一/二/三最多同时控制三台（不同城市）。\n4 局域网直连：填被控IP+直连令牌。\n5 热更新：右上按钮检查新版。\n说明：苹果手机不能被远程控制；安卓被控需无障碍+录屏授权。https页面连http中继会被浏览器拦截，请用http打开本页或给中继配HTTPS。")}
-async function shareApp(){const text="星有灵奇远程控制 v"+VERSION+"（PC/HTML/安卓，跨城市中继+局域网直连）";
- if(navigator.share){try{await navigator.share({title:"星有灵奇",text,url:location.href})}catch(e){}}
+function showHelp(){showDlg("心有灵犀使用帮助","1 跨城市：中继部署到公网服务器，填 http://服务器IP:8890，注册/登录。\n2 被控端用同一账号绑定授权一次，之后直连不用再点确认。\n3 设备数量不限；窗口一/二/三最多同时控制三台（不同城市）。\n4 局域网直连：填被控IP+直连令牌。\n5 热更新：右上按钮检查新版。\n说明：苹果手机不能被远程控制；安卓被控需无障碍+录屏授权。https页面连http中继会被浏览器拦截，请用http打开本页或给中继配HTTPS。")}
+async function shareApp(){const text="心有灵犀远程控制 v"+VERSION+"（PC/HTML/安卓，跨城市中继+局域网直连）";
+ if(navigator.share){try{await navigator.share({title:"心有灵犀",text,url:location.href})}catch(e){}}
  else{await navigator.clipboard.writeText(text+" "+location.href);toast("分享文字已复制，可粘贴到微信/QQ/抖音等")}}
 let rc=0,rcT=0;$("authorBtn").onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText("710013903");toast("作者QQ 710013903 已复制")};
 $("authorBtn").oncontextmenu=e=>{e.preventDefault();const now=Date.now();rc=now-rcT<1200?rc+1:1;rcT=now;
- if(rc>=3){rc=0;showDlg("开发者文档","星有灵奇 v1.0.0 开发进度：\n- 中继 relay.py 账号/设备/会话/命令/画面/文件/热更新\n- HTML双窗口/直连/文件/热更新\n- PC控制+被控+直连服务\n- 安卓控制+被控（无障碍+录屏）")}};
+ if(rc>=3){rc=0;showDlg("开发者文档","心有灵犀 v1.0.1 开发进度：\n- 中继 relay.py 账号/设备/会话/命令/画面/文件/热更新\n- HTML双窗口/直连/文件/热更新\n- PC控制+被控+直连服务\n- 安卓控制+被控（无障碍+录屏）")}};
 
 // 金币音效 S9 + 金光描边按钮
 let actx=null;function coinSound(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
