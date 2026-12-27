@@ -13,7 +13,7 @@ jobs:
           set -e
           cp index.html /tmp/root-index.html
           rm -rf /tmp/extract && mkdir -p /tmp/extract
-          unzip -o xingyoulingqi-v1.0.0-src.zip -d /tmp/extract
+          unzip -o xinyoulingxi-v1.0.1-src.zip -d /tmp/extract
           SRC=/tmp/extract
           if [ ! -d "$SRC/android" ] && [ ! -d "$SRC/.github" ]; then
             inner=$(find /tmp/extract -mindepth 1 -maxdepth 1 -type d | head -n 1)
@@ -28,8 +28,9 @@ jobs:
           fi
           cp -a "$SRC"/. ./
           cp /tmp/root-index.html index.html
+          rm -f xingyoulingqi-v1.0.0-src.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git status --short
-          if git diff --cached --quiet; then echo "no changes"; else git commit -m "unzip src v1.0.0 (overwrite)" && git push; fi
+          if git diff --cached --quiet; then echo "no changes"; else git commit -m "unzip src v1.0.1 (overwrite, keep root index)" && git push; fi
